@@ -1,0 +1,24 @@
+# Build artifacts
+/build/
+*.o
+*.elf
+*.bin
+*.map
+*.lst
+*.d
+
+# Generated (rebuilt by make M5B=1)
+kernel/sysdepend/cpu/aarch64/offset.h
+build/offset_vals.s
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local toolchain / upstream trees (clone separately; see README)
+B-Free-master/
+tkernel_2-master/
