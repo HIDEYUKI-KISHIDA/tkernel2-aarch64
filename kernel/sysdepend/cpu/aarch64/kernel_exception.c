@@ -9,6 +9,12 @@
 extern void uart_puts(const char *s);
 extern void uart_putc(char c);
 
+/* Called from exception.S before stack-heavy work — must use board UART (not virt 0x09000000). */
+void el1_sync_early_mark(void)
+{
+    uart_putc('E');
+}
+
 static void uart_put_hex32(uint32_t v)
 {
     static const char hex[] = "0123456789abcdef";

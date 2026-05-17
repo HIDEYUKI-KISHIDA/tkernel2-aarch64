@@ -1,7 +1,8 @@
-/* kernel/sysdepend/cpu/aarch64/mmu.c — M4 identity map (QEMU virt) */
+/* kernel/sysdepend/cpu/aarch64/mmu.c — M4 identity map (board-specific L1 layout) */
 
 #include <stdint.h>
 #include "mmu.h"
+#include "board_hw.h"
 
 /* AArch64 stage-1 block descriptor (1GB @ level 1, TCR.SL0=1) */
 #define PTE_TYPE_BLOCK   (1ULL)
@@ -35,7 +36,15 @@ static void mmu_build_tables(void)
 
     for (i = 0; i < NUM_L1; i++) {
         uint64_t pa = (uint64_t)i << 30;
-        if (i == 0) {
+        int is_device;
+#if defined(BOARD_RPI4) || defined(BOARD_RPI5)
+        /* Pi 4: MMIO @ 0xC0000000+; Pi 5: SoC/PCIe MMIO in high 1GB slots */
+        is_device = (i >= BOARD_MMU_DEV_L1_END);
+#else
+        /* QEMU virt: MMIO in low 1GB (L1 index 0) */
+        is_device = (i < BOARD_MMU_DEV_L1_END);
+#endif
+        if (is_device) {
             g_mmu_l1[i] = PTE_BLOCK(pa, PTE_ATTR_DEV, 0);
         } else {
             g_mmu_l1[i] = PTE_BLOCK(pa, PTE_ATTR_NORM, PTE_SH_INNER);
