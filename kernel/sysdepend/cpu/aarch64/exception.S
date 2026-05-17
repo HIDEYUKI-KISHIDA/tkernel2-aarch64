@@ -90,15 +90,12 @@ vectors:
 .extern tmp_dispatch_stack
 
 .Lel1_sync:
-    /* UART 'E' (no stack) — then panic on fixed tmp_dispatch_stack */
-    movz    x0, #0x0900, lsl #16
-    mov     w1, #0x45
-1:  ldr     w2, [x0, #24]
-    tbnz    w2, #5, 1b
-    str     w1, [x0]
+    /* Use tmp stack + board uart_putc('E') — hardcoded virt PL011 caused
+     * data-abort loops on Pi (EEEE...) when writing 0x09000000. */
     adr     x10, tmp_dispatch_stack + 4096
     mov     sp, x10
     stp     x29, x30, [sp, #-16]!
+    bl      el1_sync_early_mark
     mrs     x0, esr_el1
     mrs     x1, elr_el1
     mrs     x2, far_el1

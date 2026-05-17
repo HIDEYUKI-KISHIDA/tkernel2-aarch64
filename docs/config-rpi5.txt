@@ -1,0 +1,14 @@
+# Raspberry Pi 5 — append to config.txt on the FAT32 boot partition
+# Used with: make M5B=1 BOARD=rpi5 image  →  copy build/kernel8.img as kernel8.img
+#
+# NOTE: Pi 5 real-hardware boot is NOT verified by the project maintainer.
+#       See docs/STATUS.ja.md and docs/PI5.ja.md
+
+arm_64bit=1
+enable_uart=1
+enable_rp1_uart=1
+uart_2ndstage=1
+kernel=kernel8.img
+
+# Optional while debugging
+# boot_delay=1
